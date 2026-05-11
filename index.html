@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA NEXUS — AI Trading Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@400;600;700&family=Exo+2:wght@700;900&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050810;--panel:#090d1a;--card:#0d1424;--input:#0a0f1e;--b:#1a2540;--bg2:#1e3a6e;--a:#00d4ff;--a2:#0066ff;--a3:#7c3aed;--g:#00ff88;--r:#ff3860;--y:#ffd700;--t:#c8d8f0;--td:#4a6080;--tb:#e8f4ff;--mono:'Share Tech Mono',monospace;--ui:'Rajdhani','Noto Sans Thai',sans-serif;--head:'Exo 2','Noto Sans Thai',sans-serif}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--t);font-family:var(--ui);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+/* LOGIN */
+#ls{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;background:var(--bg)}
+.lb{width:420px;background:var(--panel);border:1px solid var(--bg2);padding:44px 38px 38px;box-shadow:0 0 60px rgba(0,102,255,.15);animation:fi .8s ease;position:relative}
+@keyframes fi{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.lb::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--a),transparent)}
+.lc{position:absolute;width:12px;height:12px;border-color:var(--a);border-style:solid}
+.lc.tl{top:-1px;left:-1px;border-width:2px 0 0 2px}.lc.tr{top:-1px;right:-1px;border-width:2px 2px 0 0}
+.lc.bl{bottom:-1px;left:-1px;border-width:0 0 2px 2px}.lc.br{bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.logo{text-align:center;margin-bottom:28px}
+.hex{width:58px;height:58px;background:linear-gradient(135deg,var(--a2),var(--a));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:900;font-size:20px;color:var(--bg);margin:0 auto 10px;animation:hp 3s ease-in-out infinite}
+@keyframes hp{0%,100%{filter:drop-shadow(0 0 8px rgba(0,212,255,.6))}50%{filter:drop-shadow(0 0 20px rgba(0,212,255,1))}}
+.logo h1{font-family:var(--head);font-size:26px;font-weight:900;letter-spacing:6px;color:var(--tb)}
+.logo p{font-family:var(--mono);font-size:10px;color:var(--a);letter-spacing:3px;margin-top:3px}
+.ltb{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.lbtn{padding:4px 12px;background:transparent;border:1px solid var(--b);color:var(--td);font-size:11px;font-family:var(--ui);cursor:pointer;letter-spacing:1px;transition:all .2s}
+.lbtn.on{border-color:var(--a);color:var(--a);background:rgba(0,212,255,.08)}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:10px;letter-spacing:2px;color:var(--td);margin-bottom:6px;text-transform:uppercase}
+.fg input{width:100%;background:var(--input);border:1px solid var(--b);color:var(--tb);padding:10px 13px;font-family:var(--mono);font-size:14px;outline:none;transition:border-color .3s}
+.fg input:focus{border-color:var(--a);box-shadow:0 0 0 1px rgba(0,212,255,.2)}
+.btn-login{width:100%;padding:12px;background:linear-gradient(135deg,var(--a2),var(--a));border:none;color:var(--bg);font-family:var(--head);font-weight:700;font-size:14px;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .3s;margin-top:4px}
+.btn-login:hover{box-shadow:0 8px 30px rgba(0,212,255,.4)}
+.lst{text-align:center;margin-top:12px;font-family:var(--mono);font-size:11px;color:var(--td);letter-spacing:1px}
+/* APP */
+#app{display:none;min-height:100vh;position:relative;z-index:1}
+/* TOPBAR */
+.topbar{height:52px;background:var(--panel);border-bottom:1px solid var(--b);display:flex;align-items:center;padding:0 18px;gap:14px;position:sticky;top:0;z-index:50}
+.tlogo{font-family:var(--head);font-weight:900;font-size:16px;letter-spacing:4px;color:var(--tb);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:7px;height:7px;background:var(--a);border-radius:50%;animation:bk 1.5s ease-in-out infinite}
+@keyframes bk{0%,100%{opacity:1;box-shadow:0 0 6px var(--a)}50%{opacity:.3}}
+.tnav{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nb{padding:5px 13px;background:transparent;border:1px solid transparent;color:var(--td);font-family:var(--ui);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.nb:hover{color:var(--t);border-color:var(--b)}.nb.on{color:var(--a);border-color:var(--a);background:rgba(0,212,255,.05)}
+.tr2{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}
+.sp{padding:3px 9px;font-family:var(--mono);font-size:10px;letter-spacing:1px;border:1px solid;white-space:nowrap}
+.sp.ok{color:var(--g);border-color:rgba(0,255,136,.4);background:rgba(0,255,136,.05)}
+.sp.no{color:var(--r);border-color:rgba(255,56,96,.4);background:rgba(255,56,96,.05)}
+.ub{font-family:var(--mono);font-size:11px;color:var(--a)}
+.lsw{display:flex;gap:3px;border:1px solid var(--b);padding:2px}
+.lk{padding:3px 8px;background:transparent;border:none;color:var(--td);font-size:11px;font-family:var(--ui);font-weight:700;cursor:pointer;transition:all .2s}
+.lk.on{background:var(--a2);color:white}
+.blogout{padding:4px 11px;background:transparent;border:1px solid var(--b);color:var(--td);font-size:11px;font-family:var(--ui);cursor:pointer;transition:all .2s}
+.blogout:hover{border-color:var(--r);color:var(--r)}
+/* TICKER */
+.tkb{background:var(--panel);border-bottom:1px solid var(--b);padding:6px 18px;display:flex;gap:24px;overflow:hidden;font-family:var(--mono);font-size:11px}
+.ti{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.ts{color:var(--td);letter-spacing:1px}.tv{color:var(--tb)}
+.tc.up{color:var(--g)}.tc.dn{color:var(--r)}
+/* LAYOUT */
+.ml{display:grid;grid-template-columns:214px 1fr;min-height:calc(100vh - 90px)}
+/* SIDEBAR */
+.sb{background:var(--panel);border-right:1px solid var(--b);padding:14px 0;display:flex;flex-direction:column}
+.ssl{font-size:9px;letter-spacing:2px;color:var(--td);text-transform:uppercase;padding:0 18px;margin-bottom:6px}
+.si{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;font-size:13px;font-weight:600;color:var(--td);border-left:2px solid transparent;transition:all .2s}
+.si:hover{color:var(--t);background:rgba(0,212,255,.03)}.si.on{color:var(--a);border-left-color:var(--a);background:rgba(0,212,255,.06)}
+.sfoot{padding:12px;margin-top:auto;border-top:1px solid var(--b)}
+/* CONTENT */
+.ct{padding:18px;overflow-y:auto}
+.pg{display:none}.pg.on{display:block}
+.ph{margin-bottom:18px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.pt{font-family:var(--head);font-size:20px;font-weight:700;letter-spacing:3px;color:var(--tb);text-transform:uppercase}
+.ps{font-family:var(--mono);font-size:10px;color:var(--td);margin-top:3px;letter-spacing:1px}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--b);padding:16px;position:relative;transition:border-color .3s;margin-bottom:14px}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--bg2),transparent)}
+.card:hover{border-color:var(--bg2)}
+.ct2{font-size:10px;letter-spacing:2px;color:var(--td);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.ct2::after{content:'';flex:1;height:1px;background:var(--b)}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.sc{background:var(--card);border:1px solid var(--b);padding:16px;position:relative;overflow:hidden}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--a2);opacity:.4}
+.sc.gr::after{background:var(--g)}.sc.re::after{background:var(--r)}.sc.ye::after{background:var(--y)}.sc.pu::after{background:var(--a3)}
+.sl{font-size:9px;letter-spacing:2px;color:var(--td);text-transform:uppercase;margin-bottom:6px}
+.sv{font-family:var(--mono);font-size:24px;color:var(--tb);line-height:1}
+.sc.gr .sv{color:var(--g)}.sc.ye .sv{color:var(--y)}
+.sch{font-size:10px;margin-top:5px;color:var(--td);font-family:var(--mono)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+/* BOT BAR */
+.bsc{background:var(--card);border:1px solid var(--b);padding:18px;display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.bp{width:50px;height:50px;position:relative;flex-shrink:0}
+.bpi{width:50px;height:50px;background:linear-gradient(135deg,var(--a2),var(--a));clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative;z-index:2}
+.bpr{position:absolute;inset:-8px;border:1px solid var(--a);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);animation:pr 2s ease-out infinite;opacity:0}
+@keyframes pr{0%{transform:scale(.9);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+.bi h3{font-family:var(--head);font-size:15px;font-weight:700;letter-spacing:2px;color:var(--tb)}
+.bi p{font-family:var(--mono);font-size:11px;color:var(--td);margin-top:3px}
+.bc{margin-left:auto;display:flex;gap:7px;flex-wrap:wrap}
+/* BUTTONS */
+.btn{padding:7px 16px;border:1px solid;font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+.bp2{background:var(--a2);border-color:var(--a2);color:white}.bp2:hover{background:var(--a);border-color:var(--a);box-shadow:0 4px 20px rgba(0,212,255,.4)}
+.bs{background:transparent;border-color:var(--g);color:var(--g)}.bs:hover{background:rgba(0,255,136,.1)}
+.bd{background:transparent;border-color:var(--r);color:var(--r)}.bd:hover{background:rgba(255,56,96,.1)}
+.bg{background:transparent;border-color:var(--b);color:var(--td)}.bg:hover{border-color:var(--a);color:var(--a)}
+/* TABLE */
+.tt{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+.tt th{text-align:left;padding:8px 10px;color:var(--td);font-size:9px;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--b);font-family:var(--ui)}
+.tt td{padding:8px 10px;border-bottom:1px solid rgba(26,37,64,.5);color:var(--t);white-space:nowrap}
+.tt tr:hover td{background:rgba(0,212,255,.03)}
+.buy{color:var(--g)}.sell{color:var(--r)}.pp{color:var(--g)}.pn{color:var(--r)}
+/* SIGNAL */
+.sig{display:flex;align-items:center;gap:9px;padding:10px 13px;background:rgba(0,212,255,.04);border:1px solid rgba(0,212,255,.12);margin-bottom:6px;transition:all .2s}
+.sig:hover{background:rgba(0,212,255,.08)}
+.sd{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.sd.buy{background:var(--g);box-shadow:0 0 6px var(--g)}.sd.sell{background:var(--r);box-shadow:0 0 6px var(--r)}.sd.wait{background:var(--y);box-shadow:0 0 6px var(--y)}
+.stx{flex:1;font-family:var(--mono);font-size:11px;color:var(--t)}
+.sco{font-size:10px;color:var(--td);letter-spacing:1px}
+/* CHART */
+.ca{height:180px;background:var(--input);border:1px solid var(--b);overflow:hidden;margin-bottom:10px}
+/* SETTINGS */
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.sg2{margin-bottom:14px}
+.sla{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--td);margin-bottom:6px;display:flex;align-items:center;justify-content:space-between}
+.shi{font-size:9px;color:var(--td);opacity:.6;text-transform:none;letter-spacing:0}
+.si2{width:100%;background:var(--input);border:1px solid var(--b);color:var(--tb);padding:8px 12px;font-family:var(--mono);font-size:13px;outline:none;transition:border-color .3s}
+.si2:focus{border-color:var(--a);box-shadow:0 0 0 1px rgba(0,212,255,.15)}
+.se{width:100%;background:var(--input);border:1px solid var(--b);color:var(--tb);padding:8px 12px;font-family:var(--mono);font-size:13px;outline:none;cursor:pointer;appearance:none;transition:border-color .3s}
+.se:focus{border-color:var(--a)}
+/* TOGGLE */
+.tr3{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--b)}
+.ti2 h4{font-size:13px;font-weight:600;color:var(--t);margin-bottom:1px}
+.ti2 p{font-size:11px;color:var(--td)}
+.tg{position:relative;width:40px;height:20px;flex-shrink:0}
+.tg input{opacity:0;width:0;height:0}
+.tgs{position:absolute;inset:0;background:var(--b);cursor:pointer;transition:all .3s}
+.tgs::before{content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:var(--td);transition:all .3s}
+.tg input:checked+.tgs{background:rgba(0,212,255,.3);border:1px solid var(--a)}
+.tg input:checked+.tgs::before{transform:translateX(20px);background:var(--a)}
+/* SECTION H */
+.sh{font-family:var(--head);font-size:12px;font-weight:700;letter-spacing:3px;color:var(--tb);text-transform:uppercase;margin-bottom:12px;padding-bottom:6px;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:8px}
+.sh::before{content:'';display:inline-block;width:3px;height:13px;background:var(--a)}
+/* BROKER */
+.bkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px;margin-bottom:14px}
+.bkc{background:var(--input);border:1px solid var(--b);color:var(--td);padding:8px 6px;cursor:pointer;font-family:var(--ui);font-size:12px;font-weight:600;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bkc:hover{border-color:var(--bg2);color:var(--t)}
+.bib{background:var(--input);border:1px solid var(--b);padding:11px 13px;margin-bottom:12px;display:none;font-family:var(--mono);font-size:11px;line-height:2}
+/* LOG */
+.le{padding:6px 10px;border-left:2px solid transparent;margin-bottom:3px;font-family:var(--mono);font-size:11px}
+.le.info{border-color:var(--a2);color:var(--t)}.le.ok{border-color:var(--g);color:var(--g)}
+.le.warn{border-color:var(--y);color:var(--y)}.le.err{border-color:var(--r);color:var(--r)}
+.lt{color:var(--td);margin-right:8px}
+/* BADGE */
+.bdg{padding:2px 7px;font-size:10px;font-family:var(--mono);letter-spacing:1px}
+.bdg.gr{background:rgba(0,255,136,.1);color:var(--g);border:1px solid rgba(0,255,136,.3)}
+.bdg.re{background:rgba(255,56,96,.1);color:var(--r);border:1px solid rgba(255,56,96,.3)}
+/* MODEL BADGE */
+.mb{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid rgba(0,255,136,.3);background:rgba(0,255,136,.05);font-family:var(--mono);font-size:10px;color:var(--g);letter-spacing:1px;margin-bottom:10px}
+/* NOTIF */
+.notif{position:fixed;top:62px;right:14px;padding:9px 16px;background:var(--card);border:1px solid var(--g);color:var(--g);font-family:var(--mono);font-size:11px;z-index:200;animation:nin .3s ease,nout .3s ease 2.7s forwards;box-shadow:0 0 20px rgba(0,255,136,.2)}
+@keyframes nin{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes nout{to{transform:translateX(110%);opacity:0}}
+#ai-resp{font-family:var(--mono);font-size:12px;color:var(--t);line-height:1.9;min-height:70px;white-space:pre-wrap}
+@media(max-width:860px){.sg{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.stg{grid-template-columns:1fr}.ml{grid-template-columns:1fr}.sb{display:none}.tnav{display:none}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="ls">
+  <div class="lb">
+    <div class="lc tl"></div><div class="lc tr"></div><div class="lc bl"></div><div class="lc br"></div>
+    <div class="logo">
+      <div class="hex">EA</div>
+      <h1>NEXUS</h1>
+      <p data-i="sub">AI TRADING SYSTEM · MT5</p>
+    </div>
+    <div class="ltb">
+      <button class="lbtn on" onclick="setLang('th',this)">🇹🇭 ไทย</button>
+      <button class="lbtn" onclick="setLang('en',this)">🇬🇧 EN</button>
+    </div>
+    <div class="fg"><label data-i="username">ชื่อผู้ใช้</label><input id="lu" placeholder="trader@nexus.io" value="admin"></div>
+    <div class="fg"><label data-i="password">รหัสผ่าน</label><input type="password" id="lp" placeholder="••••••••" value="1234"></div>
+    <button class="btn-login" onclick="doLogin()" data-i="loginBtn">CONNECT — INITIALIZE</button>
+    <div class="lst" id="lst" data-i="loginReady">ระบบพร้อม · รอการยืนยันตัวตน</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="tlogo"><div class="dot"></div>EA NEXUS</div>
+    <div class="tnav">
+      <button class="nb on" onclick="showPg('dash',this)" data-i="navDash">แดชบอร์ด</button>
+      <button class="nb" onclick="showPg('sig',this)" data-i="navSig">สัญญาณ AI</button>
+      <button class="nb" onclick="showPg('trd',this)" data-i="navTrd">ประวัติเทรด</button>
+      <button class="nb" onclick="showPg('set',this)" data-i="navSet">ตั้งค่า</button>
+      <button class="nb" onclick="showPg('log',this)" data-i="navLog">Logs</button>
+    </div>
+    <div class="tr2">
+      <div class="sp no" id="mt5sp">● MT5 DISCONNECTED</div>
+      <div class="ub" id="ubadge">TRADER_01</div>
+      <div class="lsw">
+        <button class="lk on" onclick="setLang('th',this)">TH</button>
+        <button class="lk" onclick="setLang('en',this)">EN</button>
+      </div>
+      <button class="blogout" onclick="doLogout()" data-i="logout">ออกจากระบบ</button>
+    </div>
+  </div>
+  <!-- TICKER -->
+  <div class="tkb">
+    <div class="ti"><span class="ts">XAUUSD</span><span class="tv">2,318.45</span><span class="tc up">+12.30 (+0.53%)</span></div>
+    <div class="ti"><span class="ts">EURUSD</span><span class="tv">1.08234</span><span class="tc dn">-0.00123 (-0.11%)</span></div>
+    <div class="ti"><span class="ts">GBPUSD</span><span class="tv">1.26891</span><span class="tc up">+0.00234 (+0.18%)</span></div>
+    <div class="ti"><span class="ts">USDJPY</span><span class="tv">155.432</span><span class="tc dn">-0.234 (-0.15%)</span></div>
+    <div class="ti"><span class="ts">BTCUSD</span><span class="tv">63,840</span><span class="tc up">+1,240 (+1.98%)</span></div>
+  </div>
+  <div class="ml">
+    <!-- SIDEBAR -->
+    <div class="sb">
+      <div style="padding:0 12px;margin-bottom:18px">
+        <div class="ssl" data-i="sideOv">ภาพรวม</div>
+        <div class="si on" onclick="showPg('dash',null);sideOn(this)"><span>⬡</span><span data-i="navDash">แดชบอร์ด</span></div>
+        <div class="si" onclick="showPg('sig',null);sideOn(this)"><span>◈</span><span data-i="navSig">สัญญาณ AI</span></div>
+      </div>
+      <div style="padding:0 12px;margin-bottom:18px">
+        <div class="ssl" data-i="sideTr">การเทรด</div>
+        <div class="si" onclick="showPg('trd',null);sideOn(this)"><span>◎</span><span data-i="navTrd">ประวัติเทรด</span></div>
+        <div class="si" onclick="showPg('log',null);sideOn(this)"><span>◱</span><span data-i="navLog">Logs</span></div>
+      </div>
+      <div style="padding:0 12px">
+        <div class="ssl" data-i="sideSys">ระบบ</div>
+        <div class="si" onclick="showPg('set',null);sideOn(this)"><span>◫</span><span data-i="navSet">ตั้งค่า</span></div>
+      </div>
+      <div class="sfoot">
+        <div style="font-size:9px;letter-spacing:2px;color:var(--td);margin-bottom:5px" data-i="botStat">สถานะบอท</div>
+        <div id="bmini" style="font-family:var(--mono);font-size:12px;color:var(--r)">● STOPPED</div>
+        <div id="mmini" style="font-size:10px;color:var(--td);margin-top:2px;font-family:var(--mono)">gemini-2.0-flash:free</div>
+      </div>
+    </div>
+    <!-- CONTENT -->
+    <div class="ct">
+
+      <!-- DASHBOARD -->
+      <div class="pg on" id="pg-dash">
+        <div class="ph">
+          <div><div class="pt" data-i="navDash">แดชบอร์ด</div><div class="ps" id="clk">—</div></div>
+          <button class="btn bg" onclick="refreshD()">↻ <span data-i="refresh">รีเฟรช</span></button>
+        </div>
+        <div class="bsc">
+          <div class="bp"><div class="bpr"></div><div class="bpi">🤖</div></div>
+          <div class="bi">
+            <h3>EA NEXUS BOT</h3>
+            <p id="bstat">Status: STOPPED · google/gemini-2.0-flash:free · MT5: —</p>
+          </div>
+          <div class="bc">
+            <button class="btn bs" id="btnS" onclick="startBot()">▶ <span data-i="startBot">เริ่มบอท</span></button>
+            <button class="btn bd" id="btnX" onclick="stopBot()" style="display:none">■ <span data-i="stopBot">หยุดบอท</span></button>
+            <button class="btn bg" onclick="showPg('set',null)">⚙ <span data-i="navSet">ตั้งค่า</span></button>
+          </div>
+        </div>
+        <div class="sg">
+          <div class="sc gr"><div class="sl" data-i="stProfit">กำไรรวม</div><div class="sv">+$2,847</div><div class="sch">↑ +8.3% <span data-i="thisMo">เดือนนี้</span></div></div>
+          <div class="sc"><div class="sl" data-i="stWin">อัตราชนะ</div><div class="sv">68.4%</div><div class="sch">132W / 61L</div></div>
+          <div class="sc ye"><div class="sl" data-i="stOpen">เปิดอยู่</div><div class="sv">3</div><div class="sch">XAUUSD, EURUSD, GBP</div></div>
+          <div class="sc pu"><div class="sl" data-i="stAI">สัญญาณวันนี้</div><div class="sv">12</div><div class="sch">8 BUY · 4 SELL</div></div>
+        </div>
+        <div class="g2">
+          <div class="card">
+            <div class="ct2" data-i="equity">Equity Curve</div>
+            <div class="ca">
+              <svg width="100%" height="100%" viewBox="0 0 400 180">
+                <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00d4ff" stop-opacity=".3"/><stop offset="100%" stop-color="#00d4ff" stop-opacity="0"/></linearGradient></defs>
+                <line x1="0" y1="45" x2="400" y2="45" stroke="rgba(26,37,64,.8)" stroke-width="1"/>
+                <line x1="0" y1="90" x2="400" y2="90" stroke="rgba(26,37,64,.8)" stroke-width="1"/>
+                <line x1="0" y1="135" x2="400" y2="135" stroke="rgba(26,37,64,.8)" stroke-width="1"/>
+                <path d="M0,145 C50,135 90,125 130,108 C170,90 190,82 230,70 C270,58 290,65 330,50 C365,38 385,32 400,22 L400,180 L0,180Z" fill="url(#cg)"/>
+                <path d="M0,145 C50,135 90,125 130,108 C170,90 190,82 230,70 C270,58 290,65 330,50 C365,38 385,32 400,22" fill="none" stroke="#00d4ff" stroke-width="2"/>
+                <text x="4" y="176" fill="rgba(74,96,128,.6)" font-size="9" font-family="monospace">Jan</text>
+                <text x="84" y="176" fill="rgba(74,96,128,.6)" font-size="9" font-family="monospace">Feb</text>
+                <text x="164" y="176" fill="rgba(74,96,128,.6)" font-size="9" font-family="monospace">Mar</text>
+                <text x="244" y="176" fill="rgba(74,96,128,.6)" font-size="9" font-family="monospace">Apr</text>
+                <text x="324" y="176" fill="rgba(74,96,128,.6)" font-size="9" font-family="monospace">May</text>
+              </svg>
+            </div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--td);text-align:center">Balance: $12,847 · Max DD: 4.2%</div>
+          </div>
+          <div class="card">
+            <div class="ct2" data-i="latSig">สัญญาณล่าสุด</div>
+            <div class="sig"><div class="sd buy"></div><div class="stx">XAUUSD — BUY<br><span style="color:var(--td)">TP:2330|SL:2305|0.01lot</span></div><div class="sco">94%</div></div>
+            <div class="sig"><div class="sd sell"></div><div class="stx">EURUSD — SELL<br><span style="color:var(--td)">TP:1.0800|SL:1.0850|0.02lot</span></div><div class="sco">81%</div></div>
+            <div class="sig"><div class="sd wait"></div><div class="stx">GBPUSD — WAIT<br><span style="color:var(--td)">Trend unclear</span></div><div class="sco">62%</div></div>
+            <button class="btn bg" style="width:100%;margin-top:8px" onclick="fetchSig()">⚡ <span data-i="fetchSig">ดึงสัญญาณ AI</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct2" data-i="openPos">สถานะเปิดอยู่</div>
+          <table class="tt">
+            <thead><tr><th data-i="sym">คู่</th><th data-i="typ">ประเภท</th><th>Lots</th><th data-i="oprice">ราคาเปิด</th><th data-i="cprice">ปัจจุบัน</th><th>SL</th><th>TP</th><th>P&amp;L</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>XAUUSD</td><td class="buy">BUY</td><td>0.01</td><td>2,305.20</td><td>2,318.45</td><td>2290</td><td>2340</td><td class="pp">+$13.25</td><td><button class="btn bd" style="padding:3px 8px;font-size:10px">CLOSE</button></td></tr>
+              <tr><td>EURUSD</td><td class="sell">SELL</td><td>0.02</td><td>1.08420</td><td>1.08234</td><td>1.086</td><td>1.079</td><td class="pp">+$37.20</td><td><button class="btn bd" style="padding:3px 8px;font-size:10px">CLOSE</button></td></tr>
+              <tr><td>GBPUSD</td><td class="buy">BUY</td><td>0.01</td><td>1.27100</td><td>1.26891</td><td>1.265</td><td>1.278</td><td class="pn">-$20.90</td><td><button class="btn bd" style="padding:3px 8px;font-size:10px">CLOSE</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div><!-- /dash -->
+
+      <!-- SIGNALS PAGE -->
+      <div class="pg" id="pg-sig">
+        <div class="ph">
+          <div><div class="pt" data-i="navSig">สัญญาณ AI</div><div class="ps" id="sigmod">google/gemini-2.0-flash:free via OpenRouter</div></div>
+          <button class="btn bp2" onclick="fetchSig()">⚡ <span data-i="analyzeNow">วิเคราะห์ตอนนี้</span></button>
+        </div>
+        <div class="card">
+          <div class="ct2" data-i="aiPrompt">Prompt วิเคราะห์</div>
+          <textarea id="aprompt" style="width:100%;background:var(--input);border:1px solid var(--b);color:var(--t);padding:10px;font-family:var(--mono);font-size:12px;min-height:85px;outline:none;resize:vertical;line-height:1.6">Analyze the current forex market for XAUUSD. Price: 2318.45, RSI: 58, MACD bullish crossover, MA200 support at 2305. Give a precise trading signal with entry, stop loss, take profit, confidence (0-100%), and brief reasoning.</textarea>
+          <div style="display:flex;gap:7px;margin-top:8px">
+            <button class="btn bp2" onclick="fetchSig()">⚡ <span data-i="getSig">รับสัญญาณ AI</span></button>
+            <button class="btn bg" onclick="document.getElementById('aprompt').value=''">✕ <span data-i="clear">ล้าง</span></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct2" data-i="aiResp">ผลวิเคราะห์จาก AI</div>
+          <div id="ai-resp"><span style="color:var(--td)" data-i="waiting">— รอวิเคราะห์ กด "รับสัญญาณ AI" —</span></div>
+        </div>
+        <div class="card">
+          <div class="ct2" data-i="sigHist">ประวัติสัญญาณ</div>
+          <table class="tt">
+            <thead><tr><th data-i="time">เวลา</th><th data-i="sym">คู่</th><th>Signal</th><th>Conf</th><th>Model</th><th>Result</th></tr></thead>
+            <tbody id="sighist">
+              <tr><td>09:32:15</td><td>XAUUSD</td><td class="buy">BUY</td><td>94%</td><td>gemini-2.0-flash</td><td class="pp">WIN +$13.25</td></tr>
+              <tr><td>08:15:40</td><td>EURUSD</td><td class="sell">SELL</td><td>81%</td><td>gemini-2.0-flash</td><td class="pp">WIN +$37.20</td></tr>
+              <tr><td>07:02:11</td><td>GBPUSD</td><td class="buy">BUY</td><td>62%</td><td>gemini-2.0-flash</td><td class="pn">LOSS -$20.90</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div><!-- /sig -->
+
+      <!-- TRADES -->
+      <div class="pg" id="pg-trd">
+        <div class="ph">
+          <div><div class="pt" data-i="navTrd">ประวัติเทรด</div><div class="ps" data-i="allTrd">ทุก Order ผ่าน MT5</div></div>
+          <button class="btn bg">⬇ <span data-i="exportCSV">Export CSV</span></button>
+        </div>
+        <div class="card">
+          <table class="tt">
+            <thead><tr><th>#</th><th data-i="sym">คู่</th><th data-i="typ">ประเภท</th><th>Lots</th><th data-i="otime">เปิด</th><th data-i="ctime">ปิด</th><th data-i="oprice">ราคาเปิด</th><th data-i="cprice">ราคาปิด</th><th>P&amp;L</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>193</td><td>XAUUSD</td><td class="buy">BUY</td><td>0.01</td><td>08:20</td><td>09:45</td><td>2,302.10</td><td>2,318.45</td><td class="pp">+$16.35</td><td><span class="bdg gr">WIN</span></td></tr>
+              <tr><td>192</td><td>EURUSD</td><td class="sell">SELL</td><td>0.02</td><td>07:10</td><td>08:30</td><td>1.08460</td><td>1.08234</td><td class="pp">+$45.20</td><td><span class="bdg gr">WIN</span></td></tr>
+              <tr><td>191</td><td>GBPUSD</td><td class="buy">BUY</td><td>0.01</td><td>06:00</td><td>07:05</td><td>1.27050</td><td>1.26820</td><td class="pn">-$23.00</td><td><span class="bdg re">LOSS</span></td></tr>
+              <tr><td>190</td><td>USDJPY</td><td class="buy">BUY</td><td>0.05</td><td>05:30</td><td>06:50</td><td>155.200</td><td>155.432</td><td class="pp">+$81.00</td><td><span class="bdg gr">WIN</span></td></tr>
+              <tr><td>189</td><td>XAUUSD</td><td class="sell">SELL</td><td>0.01</td><td>04:15</td><td>05:20</td><td>2,325.00</td><td>2,318.45</td><td class="pp">+$6.55</td><td><span class="bdg gr">WIN</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div><!-- /trd -->
+
+      <!-- SETTINGS -->
+      <div class="pg" id="pg-set">
+        <div class="ph">
+          <div><div class="pt" data-i="navSet">ตั้งค่า</div><div class="ps" data-i="setSub">MT5 · OpenRouter AI · พารามิเตอร์</div></div>
+          <button class="btn bp2" onclick="saveSets()">💾 <span data-i="saveAll">บันทึกทั้งหมด</span></button>
+        </div>
+
+        <!-- API -->
+        <div class="sh" data-i="apiSec">OpenRouter AI — ตั้งค่า API</div>
+        <div class="card">
+          <div class="stg">
+            <div class="sg2">
+              <div class="sla">API Key <span class="shi">sk-or-v1-***</span></div>
+              <input type="password" class="si2" id="sapikey" placeholder="sk-or-v1-xxxxxxxxxxxxxxxxxx">
+            </div>
+            <div class="sg2">
+              <div class="sla" data-i="aiMod">AI Model <span class="shi">🆓 ฟรีทั้งหมด</span></div>
+              <select class="se" id="smod" onchange="onModChange()">
+                <optgroup label="🌟 Google — Free">
+                  <option value="google/gemini-2.0-flash:free" selected>gemini-2.0-flash:free ⭐</option>
+                  <option value="google/gemini-2.5-pro-exp-03-25:free">gemini-2.5-pro-exp:free 🧠</option>
+                  <option value="google/gemini-2.0-flash-thinking-exp:free">gemini-2.0-flash-thinking:free</option>
+                  <option value="google/gemma-3-27b-it:free">gemma-3-27b-it:free</option>
+                  <option value="google/gemma-3-12b-it:free">gemma-3-12b-it:free</option>
+                </optgroup>
+                <optgroup label="🐋 DeepSeek — Free">
+                  <option value="deepseek/deepseek-r1:free">deepseek-r1:free 🔥</option>
+                  <option value="deepseek/deepseek-chat-v3-0324:free">deepseek-v3:free</option>
+                  <option value="deepseek/deepseek-r1-zero:free">deepseek-r1-zero:free</option>
+                </optgroup>
+                <optgroup label="🦙 Meta Llama — Free">
+                  <option value="meta-llama/llama-4-scout:free">llama-4-scout:free 🆕</option>
+                  <option value="meta-llama/llama-4-maverick:free">llama-4-maverick:free 🆕</option>
+                  <option value="meta-llama/llama-3.3-70b-instruct:free">llama-3.3-70b:free</option>
+                  <option value="meta-llama/llama-3.1-8b-instruct:free">llama-3.1-8b:free</option>
+                </optgroup>
+                <optgroup label="🌬️ Mistral — Free">
+                  <option value="mistralai/mistral-small-3.1-24b-instruct:free">mistral-small-3.1-24b:free</option>
+                  <option value="mistralai/mistral-7b-instruct:free">mistral-7b:free</option>
+                </optgroup>
+                <optgroup label="⚡ Microsoft — Free">
+                  <option value="microsoft/phi-4:free">phi-4:free</option>
+                  <option value="microsoft/phi-3-mini-128k-instruct:free">phi-3-mini-128k:free</option>
+                </optgroup>
+                <optgroup label="🤗 Others — Free">
+                  <option value="qwen/qwen3-235b-a22b:free">qwen3-235b:free 🆕</option>
+                  <option value="qwen/qwen2.5-72b-instruct:free">qwen2.5-72b:free</option>
+                  <option value="nousresearch/hermes-3-llama-3.1-405b:free">hermes-3-405b:free</option>
+                  <option value="openchat/openchat-7b:free">openchat-7b:free</option>
+                </optgroup>
+              </select>
+            </div>
+            <div class="sg2">
+              <div class="sla" data-i="maxTok">Max Tokens</div>
+              <input type="number" class="si2" id="stok" value="1024" min="100" max="4096">
+            </div>
+            <div class="sg2">
+              <div class="sla" data-i="temp">Temperature</div>
+              <input type="number" class="si2" id="stemp" value="0.7" min="0" max="2" step="0.1">
+            </div>
+          </div>
+          <div class="mb" id="modbadge">✓ google/gemini-2.0-flash:free</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button class="btn bg" onclick="testAPI()">🔗 <span data-i="testApi">ทดสอบ API</span></button>
+            <span id="apires" style="font-family:var(--mono);font-size:11px;color:var(--td);align-self:center"></span>
+          </div>
+        </div>
+
+        <!-- MT5/BROKER -->
+        <div class="sh" data-i="mt5Sec">MetaTrader 5 — โบรกเกอร์ & การเชื่อมต่อ</div>
+        <div class="card">
+          <div class="sla" style="margin-bottom:8px" data-i="selBrok">เลือกโบรกเกอร์</div>
+          <div class="bkgrid" id="bkgrid"></div>
+          <div class="bib" id="bkinfo"><div style="font-size:9px;letter-spacing:2px;color:var(--td);margin-bottom:5px">BROKER INFO</div><div id="bkinfoc"></div></div>
+          <div class="stg">
+            <div class="sg2"><div class="sla" data-i="brokName">ชื่อโบรกเกอร์</div><input class="si2" id="sbname" readonly style="cursor:default" placeholder="—"></div>
+            <div class="sg2"><div class="sla" data-i="accType">ประเภทบัญชี</div><select class="se" id="sacctype" onchange="updSrv()"><option value="demo" data-i="demo">Demo</option><option value="live" data-i="live">Live</option></select></div>
+            <div class="sg2"><div class="sla" data-i="mt5srv">MT5 Server <span class="shi" data-i="autoF">อัตโนมัติ</span></div><select class="se" id="ssrv"></select></div>
+            <div class="sg2"><div class="sla" data-i="custSrv">Custom Server <span class="shi" data-i="override">กรอกเองได้</span></div><input class="si2" id="ssrvc" placeholder="e.g. FBS-Demo"></div>
+            <div class="sg2"><div class="sla" data-i="mt5acc">เลข Account</div><input class="si2" id="sacc" placeholder="12345678"></div>
+            <div class="sg2"><div class="sla" data-i="mt5pw">รหัสผ่าน MT5</div><input type="password" class="si2" id="spw" placeholder="••••••••"></div>
+            <div class="sg2"><div class="sla" data-i="invpw">Investor Password <span class="shi" data-i="optional">ไม่บังคับ</span></div><input type="password" class="si2" id="sinv" placeholder="investor password"></div>
+            <div class="sg2"><div class="sla">Leverage</div><select class="se" id="slev"><option>1:50</option><option>1:100</option><option selected>1:200</option><option>1:500</option><option>1:1000</option><option>1:3000</option></select></div>
+          </div>
+          <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+            <button class="btn bg" onclick="connMT5()">🔗 <span data-i="connMT5">เชื่อมต่อ MT5</span></button>
+            <button class="btn bd" onclick="discMT5()">✕ <span data-i="disc">ตัดการเชื่อมต่อ</span></button>
+            <span id="mt5res" style="font-family:var(--mono);font-size:11px;color:var(--td)"></span>
+          </div>
+        </div>
+
+        <!-- TRADING PARAMS -->
+        <div class="sh" data-i="trdPar">พารามิเตอร์เทรด</div>
+        <div class="card">
+          <div class="stg">
+            <div class="sg2"><div class="sla" data-i="syms">คู่เงิน</div><input class="si2" id="ssyms" value="XAUUSD,EURUSD,GBPUSD,USDJPY"></div>
+            <div class="sg2"><div class="sla" data-i="deflot">Lot เริ่มต้น</div><input type="number" class="si2" id="slot" value="0.01" min="0.01" step="0.01"></div>
+            <div class="sg2"><div class="sla" data-i="maxlot">Lot สูงสุด</div><input type="number" class="si2" id="smaxlot" value="0.10" min="0.01" step="0.01"></div>
+            <div class="sg2"><div class="sla" data-i="maxop">เปิดพร้อมกันสูงสุด</div><input type="number" class="si2" id="smaxop" value="5" min="1" max="50"></div>
+            <div class="sg2"><div class="sla">Timeframe</div><select class="se" id="stf"><option>M1</option><option>M5</option><option selected>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></div>
+            <div class="sg2"><div class="sla" data-i="scanIv">ช่วงสแกน (วินาที)</div><input type="number" class="si2" id="sivl" value="60" min="10"></div>
+            <div class="sg2"><div class="sla">Stop Loss (pips)</div><input type="number" class="si2" id="ssl" value="50"></div>
+            <div class="sg2"><div class="sla">Take Profit (pips)</div><input type="number" class="si2" id="stp" value="100"></div>
+          </div>
+        </div>
+
+        <!-- RISK -->
+        <div class="sh" data-i="riskSec">จัดการความเสี่ยง</div>
+        <div class="card">
+          <div class="stg">
+            <div class="sg2"><div class="sla" data-i="maxloss">ขาดทุนสูงสุด/วัน ($)</div><input type="number" class="si2" id="smaxloss" value="200"></div>
+            <div class="sg2"><div class="sla" data-i="maxprofit">กำไรสูงสุด/วัน ($)</div><input type="number" class="si2" id="smaxprofit" value="500"></div>
+            <div class="sg2"><div class="sla" data-i="minconf">ความมั่นใจ AI ขั้นต่ำ (%)</div><input type="number" class="si2" id="sminconf" value="70" min="50" max="100"></div>
+            <div class="sg2"><div class="sla" data-i="riskpct">ความเสี่ยง/เทรด (%)</div><input type="number" class="si2" id="srisk" value="1" min="0.1" max="10" step="0.1"></div>
+          </div>
+        </div>
+
+        <!-- FEATURES -->
+        <div class="sh" data-i="featSec">ฟีเจอร์</div>
+        <div class="card">
+          <div class="tr3"><div class="ti2"><h4 data-i="autoTrd">Auto Trade</h4><p data-i="autoTrdD">บอทเปิด/ปิดเทรดอัตโนมัติ</p></div><label class="tg"><input type="checkbox" checked><span class="tgs"></span></label></div>
+          <div class="tr3"><div class="ti2"><h4 data-i="trail">Trailing Stop Loss</h4><p data-i="trailD">ขยับ SL ตามกำไร</p></div><label class="tg"><input type="checkbox"><span class="tgs"></span></label></div>
+          <div class="tr3"><div class="ti2"><h4 data-i="newsFil">News Filter</h4><p data-i="newsFilD">หยุดเทรดช่วงข่าวใหญ่ ±30 นาที</p></div><label class="tg"><input type="checkbox" checked><span class="tgs"></span></label></div>
+          <div class="tr3"><div class="ti2"><h4 data-i="tg">Telegram</h4><p data-i="tgD">แจ้งเตือนผ่าน Telegram Bot</p></div><label class="tg"><input type="checkbox"><span class="tgs"></span></label></div>
+          <div class="tr3"><div class="ti2"><h4 data-i="marti">Martingale Mode</h4><p data-i="martiD">เพิ่ม lot 2x หลังแพ้ (ความเสี่ยงสูงมาก)</p></div><label class="tg"><input type="checkbox"><span class="tgs"></span></label></div>
+        </div>
+      </div><!-- /set -->
+
+      <!-- LOGS -->
+      <div class="pg" id="pg-log">
+        <div class="ph">
+          <div><div class="pt" data-i="navLog">System Logs</div><div class="ps" data-i="rtLog">บันทึกการทำงานแบบเรียลไทม์</div></div>
+          <button class="btn bg" onclick="clearLog()">✕ <span data-i="clrLog">ล้าง Logs</span></button>
+        </div>
+        <div class="card">
+          <div id="logbox" style="max-height:500px;overflow-y:auto">
+            <div class="le info"><span class="lt">09:32:15</span>System initialized · EA NEXUS v2.0</div>
+            <div class="le ok"><span class="lt">09:32:17</span>OpenRouter API ready ✓</div>
+            <div class="le warn"><span class="lt">09:32:18</span>MT5 not connected · Demo mode</div>
+          </div>
+        </div>
+      </div><!-- /log -->
+
+    </div><!-- /ct -->
+  </div><!-- /ml -->
+</div><!-- /app -->
+<script>
+// ============================================================
+// i18n
+// ============================================================
+const T={
+  th:{sub:'AI TRADING SYSTEM · MT5',username:'ชื่อผู้ใช้',password:'รหัสผ่าน',loginBtn:'CONNECT — INITIALIZE',loginReady:'ระบบพร้อม · รอการยืนยันตัวตน',navDash:'แดชบอร์ด',navSig:'สัญญาณ AI',navTrd:'ประวัติเทรด',navSet:'ตั้งค่า',navLog:'Logs',logout:'ออกจากระบบ',sideOv:'ภาพรวม',sideTr:'การเทรด',sideSys:'ระบบ',botStat:'สถานะบอท',startBot:'เริ่มบอท',stopBot:'หยุดบอท',refresh:'รีเฟรช',stProfit:'กำไรรวม',stWin:'อัตราชนะ',stOpen:'เปิดอยู่',stAI:'สัญญาณวันนี้',thisMo:'เดือนนี้',equity:'Equity Curve',latSig:'สัญญาณล่าสุด',fetchSig:'ดึงสัญญาณ AI',openPos:'สถานะเปิดอยู่',sym:'คู่',typ:'ประเภท',oprice:'ราคาเปิด',cprice:'ราคาปิด/ปัจจุบัน',otime:'เปิด',ctime:'ปิด',time:'เวลา',analyzeNow:'วิเคราะห์ตอนนี้',aiPrompt:'Prompt วิเคราะห์',getSig:'รับสัญญาณ AI',clear:'ล้าง',aiResp:'ผลวิเคราะห์จาก AI',waiting:'— รอวิเคราะห์ กด "รับสัญญาณ AI" —',sigHist:'ประวัติสัญญาณ',allTrd:'ทุก Order ผ่าน MT5',exportCSV:'Export CSV',setSub:'MT5 · OpenRouter AI · พารามิเตอร์',saveAll:'บันทึกทั้งหมด',apiSec:'OpenRouter AI — ตั้งค่า API',aiMod:'AI Model',maxTok:'Max Tokens',temp:'Temperature',testApi:'ทดสอบ API',mt5Sec:'MetaTrader 5 — โบรกเกอร์ & การเชื่อมต่อ',selBrok:'เลือกโบรกเกอร์',brokName:'ชื่อโบรกเกอร์',accType:'ประเภทบัญชี',demo:'Demo',live:'Live',mt5srv:'MT5 Server',autoF:'อัตโนมัติ',custSrv:'Custom Server',override:'กรอกเองได้',mt5acc:'เลข Account',mt5pw:'รหัสผ่าน MT5',invpw:'Investor Password',optional:'ไม่บังคับ',connMT5:'เชื่อมต่อ MT5',disc:'ตัดการเชื่อมต่อ',trdPar:'พารามิเตอร์เทรด',syms:'คู่เงิน',deflot:'Lot เริ่มต้น',maxlot:'Lot สูงสุด',maxop:'เปิดพร้อมกันสูงสุด',scanIv:'ช่วงสแกน (วินาที)',riskSec:'จัดการความเสี่ยง',maxloss:'ขาดทุนสูงสุด/วัน ($)',maxprofit:'กำไรสูงสุด/วัน ($)',minconf:'ความมั่นใจ AI ขั้นต่ำ (%)',riskpct:'ความเสี่ยง/เทรด (%)',featSec:'ฟีเจอร์',autoTrd:'Auto Trade',autoTrdD:'บอทเปิด/ปิดเทรดอัตโนมัติ',trail:'Trailing Stop Loss',trailD:'ขยับ SL ตามกำไร',newsFil:'News Filter',newsFilD:'หยุดเทรดช่วงข่าวใหญ่ ±30 นาที',tg:'Telegram',tgD:'แจ้งเตือนผ่าน Telegram Bot',marti:'Martingale Mode',martiD:'เพิ่ม lot 2x หลังแพ้ (ความเสี่ยงสูงมาก)',rtLog:'บันทึกการทำงานแบบเรียลไทม์',clrLog:'ล้าง Logs'},
+  en:{sub:'AI TRADING SYSTEM · MT5',username:'Username',password:'Password',loginBtn:'CONNECT — INITIALIZE',loginReady:'SYS READY · AWAITING AUTHENTICATION',navDash:'Dashboard',navSig:'AI Signals',navTrd:'Trade History',navSet:'Settings',navLog:'Logs',logout:'Logout',sideOv:'Overview',sideTr:'Trading',sideSys:'System',botStat:'Bot Status',startBot:'Start Bot',stopBot:'Stop Bot',refresh:'Refresh',stProfit:'Total Profit',stWin:'Win Rate',stOpen:'Open Trades',stAI:'AI Signals Today',thisMo:'this month',equity:'Equity Curve',latSig:'Latest AI Signals',fetchSig:'Fetch AI Signal',openPos:'Open Positions',sym:'Symbol',typ:'Type',oprice:'Open Price',cprice:'Close/Current',otime:'Open',ctime:'Close',time:'Time',analyzeNow:'Analyze Now',aiPrompt:'Analysis Prompt',getSig:'Get AI Signal',clear:'Clear',aiResp:'AI Response',waiting:'— Waiting. Click "Get AI Signal" to fetch —',sigHist:'Signal History',allTrd:'All orders via MT5',exportCSV:'Export CSV',setSub:'MT5 · OpenRouter AI · Parameters',saveAll:'Save All',apiSec:'OpenRouter AI — API Configuration',aiMod:'AI Model',maxTok:'Max Tokens',temp:'Temperature',testApi:'Test API',mt5Sec:'MetaTrader 5 — Broker & Connection',selBrok:'Select Broker',brokName:'Broker Name',accType:'Account Type',demo:'Demo',live:'Live',mt5srv:'MT5 Server',autoF:'auto-filled',custSrv:'Custom Server',override:'override if needed',mt5acc:'Account Number',mt5pw:'MT5 Password',invpw:'Investor Password',optional:'optional',connMT5:'Connect MT5',disc:'Disconnect',trdPar:'Trading Parameters',syms:'Symbols',deflot:'Default Lot',maxlot:'Max Lot',maxop:'Max Open Trades',scanIv:'Scan Interval (sec)',riskSec:'Risk Management',maxloss:'Max Daily Loss ($)',maxprofit:'Max Daily Profit ($)',minconf:'Min AI Confidence (%)',riskpct:'Risk per Trade (%)',featSec:'Features',autoTrd:'Auto Trade',autoTrdD:'Bot opens/closes trades automatically',trail:'Trailing Stop Loss',trailD:'Move SL as trade moves in profit',newsFil:'News Filter',newsFilD:'Pause trading 30 min before/after news',tg:'Telegram',tgD:'Send trade alerts to Telegram bot',marti:'Martingale Mode',martiD:'Double lot after loss (HIGH RISK)',rtLog:'Real-time activity log',clrLog:'Clear Logs'}
+};
+
+let lang='th';
+
+function setLang(l,btn){
+  lang=l;
+  // Update all lang buttons (login + topbar)
+  document.querySelectorAll('.lbtn,.lk').forEach(b=>{
+    const isTH=b.textContent.includes('TH')||b.textContent.includes('ไทย');
+    const isEN=b.textContent.includes('EN');
+    if(l==='th') b.classList.toggle('on',isTH);
+    else b.classList.toggle('on',isEN);
+  });
+  // Translate all data-i elements
+  document.querySelectorAll('[data-i]').forEach(el=>{
+    const k=el.getAttribute('data-i');
+    if(T[l][k]!==undefined) el.textContent=T[l][k];
+  });
+  document.documentElement.lang=l;
+}
+
+// ============================================================
+// BROKER DATA
+// ============================================================
+const BK={
+  fbs:{n:'FBS',e:'🇧🇿',c:'#ff6b00',reg:'IFSC, CySEC',min:'$1',lev:'1:3000',
+    srv:{demo:['FBS-Demo','FBSInc-Demo'],live:['FBS-Real','FBS-Real 2','FBSInc-Real']},
+    note:{th:'ยอดนิยมในไทย · Leverage สูงสุด 1:3000 · ฝากขั้นต่ำ $1',en:'Popular in TH · Up to 1:3000 leverage · Min $1'}},
+  xm:{n:'XM',e:'🌐',c:'#cc0000',reg:'CySEC, ASIC, IFSC',min:'$5',lev:'1:888',
+    srv:{demo:['XMGlobal-Demo 3','XMGlobal-Demo 4'],live:['XMGlobal-Real 3','XMGlobal-Real 5','XMGlobal-Real 12']},
+    note:{th:'No re-quote · โบนัส · นิยมในไทย',en:'No re-quote · Bonus · TH favorite'}},
+  exness:{n:'Exness',e:'💎',c:'#00b14f',reg:'FCA, CySEC, FSA',min:'$10',lev:'Unlim*',
+    srv:{demo:['Exness-Trial','ExnessGlobal-Trial'],live:['Exness-Real','Exness-Real2','ExnessGlobal-Real','ExnessGlobal-Real2']},
+    note:{th:'Leverage ไม่จำกัด* · ถอนเงินเร็วมาก · #1 ไทย',en:'Unlimited leverage* · Ultra-fast withdrawal · #1 in TH'}},
+  icm:{n:'IC Markets',e:'🦁',c:'#1a6be0',reg:'ASIC, CySEC, FSA',min:'$200',lev:'1:500',
+    srv:{demo:['ICMarketsSC-Demo','ICMarkets-Demo01'],live:['ICMarketsSC-Real','ICMarketsSC-Real 2','ICMarketsEU-Real']},
+    note:{th:'ECN · Spread 0.0 pips · รองรับ Scalping & EA',en:'ECN broker · 0.0 pip spread · Scalping & EA friendly'}},
+  pepper:{n:'Pepperstone',e:'🌶',c:'#e03a00',reg:'ASIC, FCA, DFSA',min:'$200',lev:'1:500',
+    srv:{demo:['Pepperstone-Demo','PepperstonePrime-Demo'],live:['Pepperstone-Live 1','Pepperstone-Live 2','Pepperstone-Live 3']},
+    note:{th:'โบรกรางวัล · Razor 0.0 spread · EA-friendly',en:'Award-winning · Razor 0.0 spread · EA-friendly'}},
+  axiory:{n:'Axiory',e:'⚡',c:'#f59e0b',reg:'IFSC',min:'$10',lev:'1:777',
+    srv:{demo:['Axiory-Demo'],live:['Axiory-Live','Axiory-Live 2']},
+    note:{th:'Commission ต่ำ · Nano account · เน้น Asia',en:'Low commission · Nano accounts · Asia-focused'}},
+  robo:{n:'RoboForex',e:'🤖',c:'#7c3aed',reg:'FSC Belize',min:'$10',lev:'1:2000',
+    srv:{demo:['RoboForex-Demo','RoboForex-ECN-Demo'],live:['RoboForex-Live','RoboForex-ECN','RoboForex-Pro']},
+    note:{th:'CopyFX · Rebates · หลายประเภทบัญชี',en:'CopyFX · Rebates · Multiple account types'}},
+  hfm:{n:'HFMarkets',e:'🔥',c:'#ff4500',reg:'FCA, CySEC, FSCA',min:'$5',lev:'1:1000',
+    srv:{demo:['HFMarkets-Demo Server','HFM-Demo'],live:['HFMarkets-Live Server 3','HFMarkets-Live Server 5']},
+    note:{th:'เดิมชื่อ HotForex · ซัพพอร์ตดีในไทย',en:'Formerly HotForex · Great TH support'}},
+  fxpro:{n:'FxPro',e:'🏆',c:'#0099cc',reg:'FCA, CySEC, FSCA',min:'$100',lev:'1:500',
+    srv:{demo:['FxPro-Demo','FxProGlobal-Demo'],live:['FxPro-Real 5','FxPro-Real 6','FxProGlobal-Real']},
+    note:{th:'No dealing desk · EU regulated · หลายแพลตฟอร์ม',en:'No dealing desk · EU regulated · Multi-platform'}},
+  fxgt:{n:'FXGT',e:'🎯',c:'#9b59b6',reg:'FSA, CySEC',min:'$1',lev:'1:1000',
+    srv:{demo:['FXGT-Demo'],live:['FXGT-Real','FXGT-Pro']},
+    note:{th:'รองรับ Crypto · ยอดนิยมในไทย · Bonus ดี',en:'Crypto-friendly · Popular in TH · Good bonuses'}},
+  custom:{n:'Custom',e:'⚙',c:'#4a6080',reg:'—',min:'—',lev:'—',
+    srv:{demo:[],live:[]},
+    note:{th:'กรอก Server ด้านล่างด้วยตัวเอง',en:'Enter server name manually below'}}
+};
+
+let selBrok=null;
+
+function initBkGrid(){
+  const g=document.getElementById('bkgrid');
+  if(!g) return;
+  g.innerHTML='';
+  Object.entries(BK).forEach(([k,b])=>{
+    const d=document.createElement('div');
+    d.className='bkc';d.id='bk-'+k;
+    d.innerHTML=`<span style="font-size:18px">${b.e}</span><span>${b.n}</span>`;
+    d.onclick=()=>selBk(k);
+    g.appendChild(d);
+  });
+}
+
+function selBk(k){
+  selBrok=k;
+  const b=BK[k];
+  document.querySelectorAll('.bkc').forEach(c=>{c.style.borderColor='var(--b)';c.style.color='var(--td)';c.style.background='var(--input)';});
+  const el=document.getElementById('bk-'+k);
+  if(el){el.style.borderColor=b.c;el.style.color=b.c;el.style.background=b.c+'18';}
+  document.getElementById('sbname').value=b.n;
+  updSrv();
+  const box=document.getElementById('bkinfo'),info=document.getElementById('bkinfoc');
+  if(box&&info){
+    box.style.display='block';box.style.borderColor=b.c+'55';
+    info.innerHTML=`<span style="color:var(--td)">Regulation:</span> ${b.reg} &nbsp;|&nbsp; <span style="color:var(--td)">Min:</span> ${b.min} &nbsp;|&nbsp; <span style="color:var(--td)">Leverage:</span> ${b.lev}<br><span style="color:${b.c}">ℹ ${b.note[lang]||b.note.en}</span>`;
+  }
+  addLog('info',`Broker: ${b.n}`);
+}
+
+function updSrv(){
+  if(!selBrok) return;
+  const b=BK[selBrok];
+  const t=document.getElementById('sacctype')?.value||'demo';
+  const sel=document.getElementById('ssrv');
+  if(!sel) return;
+  const srv=b.srv[t]||[];
+  sel.innerHTML=srv.length?srv.map(s=>`<option>${s}</option>`).join(''):`<option>— ${lang==='th'?'กรอกเองด้านล่าง':'Enter manually below'} —</option>`;
+}
+
+// ============================================================
+// STATE & LOGIN
+// ============================================================
+let loggedIn=false,botRun=false,mt5ok=false,scanIvl=null;
+
+function doLogin(){
+  const u=document.getElementById('lu').value,p=document.getElementById('lp').value;
+  const st=document.getElementById('lst');
+  if(!u||!p){st.textContent='⚠ '+(lang==='th'?'กรุณากรอกข้อมูล':'Enter credentials');st.style.color='var(--r)';return;}
+  st.textContent='◉ '+(lang==='th'?'กำลังตรวจสอบ...':'Authenticating...');st.style.color='var(--y)';
+  setTimeout(()=>{
+    st.textContent='✓ '+(lang==='th'?'ผ่านแล้ว กำลังโหลด...':'Authenticated · Loading...');st.style.color='var(--g)';
+    document.getElementById('ubadge').textContent=u.toUpperCase();
+    setTimeout(()=>{
+      document.getElementById('ls').style.display='none';
+      document.getElementById('app').style.display='block';
+      loggedIn=true;startClock();initBkGrid();setLang(lang,null);
+      addLog('info',`User ${u.toUpperCase()} logged in`);
+    },600);
+  },800);
+}
+
+function doLogout(){
+  if(botRun)stopBot();
+  document.getElementById('ls').style.display='flex';
+  document.getElementById('app').style.display='none';
+  loggedIn=false;
+}
+
+document.addEventListener('keypress',e=>{if(e.key==='Enter'&&!loggedIn)doLogin();});
+
+// ============================================================
+// CLOCK
+// ============================================================
+function startClock(){
+  setInterval(()=>{
+    const now=new Date();
+    const d=now.toLocaleDateString(lang==='th'?'th-TH':'en-GB');
+    const t=now.toLocaleTimeString();
+    document.getElementById('clk').textContent=`${d} · ${t} · UTC+7`;
+  },1000);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPg(id,btn){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('on');
+  if(btn){document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+}
+function sideOn(el){document.querySelectorAll('.si').forEach(i=>i.classList.remove('on'));el.classList.add('on');}
+
+// ============================================================
+// BOT
+// ============================================================
+function startBot(){
+  const key=document.getElementById('sapikey')?.value;
+  if(!key){showNotif(lang==='th'?'⚠ กรุณาตั้งค่า API Key ก่อน':'⚠ Set OpenRouter API Key first',true);showPg('set',null);return;}
+  botRun=true;
+  document.getElementById('btnS').style.display='none';
+  document.getElementById('btnX').style.display='';
+  document.getElementById('bmini').textContent='● RUNNING';document.getElementById('bmini').style.color='var(--g)';
+  const m=document.getElementById('smod')?.value||'google/gemini-2.0-flash:free';
+  document.getElementById('bstat').textContent=`Status: RUNNING · ${m.split('/')[1]} · MT5: ${mt5ok?'OK':'—'}`;
+  addLog('ok',lang==='th'?'บอทเริ่มทำงาน · กำลังสแกน...':'Bot started · Scanning...');
+  showNotif(lang==='th'?'✓ บอทเริ่มทำงานแล้ว':'✓ Bot started');
+  const iv=parseInt(document.getElementById('sivl')?.value)||60;
+  scanIvl=setInterval(()=>addLog('info',lang==='th'?'กำลังสแกนตลาด...':'Scanning market...'),iv*1000);
+}
+
+function stopBot(){
+  botRun=false;clearInterval(scanIvl);
+  document.getElementById('btnS').style.display='';document.getElementById('btnX').style.display='none';
+  document.getElementById('bmini').textContent='● STOPPED';document.getElementById('bmini').style.color='var(--r)';
+  document.getElementById('bstat').textContent='Status: STOPPED · —';
+  addLog('warn',lang==='th'?'บอทหยุดทำงาน':'Bot stopped');
+  showNotif(lang==='th'?'บอทหยุดแล้ว':'Bot stopped',true);
+}
+
+// ============================================================
+// AI FETCH SIGNAL
+// ============================================================
+async function fetchSig(){
+  const key=document.getElementById('sapikey')?.value;
+  const model=document.getElementById('smod')?.value||'google/gemini-2.0-flash:free';
+  const prompt=document.getElementById('aprompt')?.value||'Analyze XAUUSD and give a trading signal.';
+  const resp=document.getElementById('ai-resp');
+  if(!resp) return;
+  if(!key){
+    resp.innerHTML=`<span style="color:var(--r)">⚠ ${lang==='th'?'ยังไม่ได้ตั้งค่า API Key — ไปที่ ตั้งค่า':'OpenRouter API Key not set — go to Settings'}</span>`;
+    showPg('set',null);return;
+  }
+  resp.innerHTML=`<span style="color:var(--a)">⚡ ${lang==='th'?'กำลังถาม':'Querying'} ${model.split('/')[1]}...</span>`;
+  document.getElementById('sigmod').textContent=model+' via OpenRouter';
+  document.getElementById('mmini').textContent=model.split('/')[1];
+  addLog('info',`AI call: ${model}`);
+  try{
+    const res=await fetch('https://openrouter.ai/api/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json','HTTP-Referer':location.href,'X-Title':'EA NEXUS Bot'},
+      body:JSON.stringify({model,messages:[
+        {role:'system',content:'You are an expert forex & commodity trading analyst. Analyze market data and return a precise trading signal. Format with clear sections: SIGNAL (BUY/SELL/WAIT), ENTRY, STOP LOSS, TAKE PROFIT, CONFIDENCE (0-100%), REASONING.'},
+        {role:'user',content:prompt}
+      ],max_tokens:800,temperature:parseFloat(document.getElementById('stemp')?.value||'0.7')})
+    });
+    if(!res.ok){const e=await res.json();throw new Error(e.error?.message||res.status);}
+    const data=await res.json();
+    const txt=data.choices?.[0]?.message?.content||'No response';
+    resp.textContent=txt;
+    addLog('ok',`Signal received · ${model.split('/')[1]}`);
+    showNotif(lang==='th'?'✓ รับสัญญาณ AI แล้ว':'✓ AI signal received');
+    // Add to history
+    const tb=document.getElementById('sighist');
+    if(tb){
+      const t=new Date().toTimeString().slice(0,8);
+      const isBuy=txt.toLowerCase().includes('buy');
+      const isSell=txt.toLowerCase().includes('sell');
+      const sig=isBuy?`<span class="buy">BUY</span>`:isSell?`<span class="sell">SELL</span>`:'NEUTRAL';
+      const row=document.createElement('tr');
+      row.innerHTML=`<td>${t}</td><td>XAUUSD</td><td>${sig}</td><td>—</td><td>${model.split('/')[1]}</td><td style="color:var(--y)">PENDING</td>`;
+      tb.insertBefore(row,tb.firstChild);
+    }
+  }catch(e){
+    resp.innerHTML=`<span style="color:var(--r)">⚠ Error: ${e.message}</span>`;
+    addLog('err',`API error: ${e.message}`);
+  }
+}
+
+// ============================================================
+// TEST API
+// ============================================================
+async function testAPI(){
+  const key=document.getElementById('sapikey').value;
+  const res=document.getElementById('apires');
+  if(!key){res.style.color='var(--r)';res.textContent='⚠ '+(lang==='th'?'กรอก API key ก่อน':'Enter API key first');return;}
+  res.style.color='var(--y)';res.textContent='◉ '+(lang==='th'?'กำลังทดสอบ...':'Testing...');
+  try{
+    const r=await fetch('https://openrouter.ai/api/v1/models',{headers:{'Authorization':`Bearer ${key}`}});
+    if(r.ok){res.style.color='var(--g)';res.textContent='✓ '+(lang==='th'?'เชื่อมต่อสำเร็จ':'Connected OK');addLog('ok','OpenRouter API OK');}
+    else{res.style.color='var(--r)';res.textContent='⚠ '+(lang==='th'?'API key ไม่ถูกต้อง':'Invalid API key');}
+  }catch{res.style.color='var(--r)';res.textContent='⚠ Network error';}
+}
+
+// ============================================================
+// MT5 CONNECT
+// ============================================================
+function connMT5(){
+  const acc=document.getElementById('sacc').value,pw=document.getElementById('spw').value;
+  const srvSel=document.getElementById('ssrv')?.value,srvC=document.getElementById('ssrvc')?.value;
+  const srv=srvC||srvSel;
+  const res=document.getElementById('mt5res');
+  const brok=selBrok?BK[selBrok].n:'Unknown';
+  if(!acc||!pw){res.style.color='var(--r)';res.textContent='⚠ '+(lang==='th'?'กรอก Account & Password':'Fill account & password');return;}
+  if(!srv){res.style.color='var(--r)';res.textContent='⚠ '+(lang==='th'?'เลือก Server':'Select server');return;}
+  res.style.color='var(--y)';res.textContent=`◉ ${lang==='th'?'กำลังเชื่อมต่อ':'Connecting'} ${brok}...`;
+  addLog('info',`MT5 connect: ${brok} · ${srv}`);
+  setTimeout(()=>{
+    mt5ok=true;
+    res.style.color='var(--g)';res.textContent=`✓ ${brok} [${acc}]`;
+    document.getElementById('mt5sp').textContent=`● MT5 ${brok.toUpperCase()}`;
+    document.getElementById('mt5sp').className='sp ok';
+    addLog('ok',`MT5 OK · ${brok} · ${acc}@${srv}`);
+    showNotif(`✓ ${lang==='th'?'เชื่อมต่อ MT5 สำเร็จ':'MT5 Connected'}: ${brok}`);
+  },1400);
+}
+
+function discMT5(){
+  mt5ok=false;
+  document.getElementById('mt5sp').textContent='● MT5 DISCONNECTED';
+  document.getElementById('mt5sp').className='sp no';
+  document.getElementById('mt5res').textContent=lang==='th'?'— ตัดการเชื่อมต่อ':'— Disconnected';
+  document.getElementById('mt5res').style.color='var(--td)';
+  addLog('warn',lang==='th'?'MT5 ตัดการเชื่อมต่อ':'MT5 disconnected');
+}
+
+// ============================================================
+// MODEL CHANGE
+// ============================================================
+function onModChange(){
+  const m=document.getElementById('smod')?.value||'';
+  document.getElementById('modbadge').textContent='✓ '+m;
+  document.getElementById('mmini').textContent=m.split('/')[1]||m;
+  addLog('info','Model: '+m);
+}
+
+// ============================================================
+// SAVE, REFRESH, LOG, NOTIF
+// ============================================================
+function saveSets(){addLog('info',lang==='th'?'บันทึกการตั้งค่าแล้ว':'Settings saved');showNotif(lang==='th'?'✓ บันทึกแล้ว':'✓ Settings saved');}
+function refreshD(){addLog('info',lang==='th'?'รีเฟรชแดชบอร์ด':'Dashboard refreshed');showNotif(lang==='th'?'✓ รีเฟรชแล้ว':'✓ Refreshed');}
+
+function addLog(type,msg){
+  const box=document.getElementById('logbox');if(!box)return;
+  const t=new Date().toTimeString().slice(0,8);
+  const d=document.createElement('div');
+  const cls={info:'info',ok:'ok',warn:'warn',err:'err'}[type]||'info';
+  d.className=`le ${cls}`;d.innerHTML=`<span class="lt">${t}</span>${msg}`;
+  box.insertBefore(d,box.firstChild);
+  if(box.children.length>120)box.removeChild(box.lastChild);
+}
+
+function clearLog(){document.getElementById('logbox').innerHTML='';addLog('info',lang==='th'?'ล้าง Logs แล้ว':'Logs cleared');}
+
+function showNotif(msg,warn=false){
+  const n=document.createElement('div');n.className='notif';
+  n.style.borderColor=warn?'var(--y)':'var(--g)';n.style.color=warn?'var(--y)':'var(--g)';
+  n.textContent=msg;document.body.appendChild(n);
+  setTimeout(()=>n.remove(),3100);
+}
+</script>
+</body>
+</html>
